@@ -1,0 +1,11 @@
+.runtime/
+.venv/
+data/
+**/*.sqlite3*
+**/__pycache__/
+.pytest_cache/
+tests/
+spec/
+scripts/
+.env
+.env.*

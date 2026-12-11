@@ -1,0 +1,16 @@
+.venv/
+.runtime/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.sqlite3*
+data/
+node_modules/
+frontend/dist/
+.env
+
+.vercel/
+.env.*
+!.env.example
+
+spec/

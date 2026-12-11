@@ -1,0 +1,2 @@
+[tool.vercel]
+entrypoint = "night_watch.main:app"
