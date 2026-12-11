@@ -36,8 +36,8 @@ class PostgresStore:
         )
 
     @contextmanager
-    def connection(self):
-        with self.pool.connection() as conn:
+    def connection(self, *, timeout: float | None = None):
+        with self.pool.connection(timeout=timeout) as conn:
             if self._schema is not None:
                 # A pooled server connection can be reassigned after each transaction.
                 # This first statement starts the same transaction as the caller's queries.
@@ -46,7 +46,7 @@ class PostgresStore:
 
     def initialize(self) -> None:
         self.pool.open()
-        with self.connection() as conn:
+        with self.connection(timeout=5) as conn:
             conn.execute("SELECT 1 FROM sessions LIMIT 0")
             conn.execute("SELECT 1 FROM deliveries LIMIT 0")
 

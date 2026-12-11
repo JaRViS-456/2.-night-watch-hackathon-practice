@@ -2,6 +2,7 @@ import asyncio
 import os
 from pathlib import Path
 from unittest import IsolatedAsyncioTestCase, skipUnless
+from unittest.mock import patch
 from uuid import uuid4
 
 from night_watch.contracts import ApiError
@@ -10,6 +11,24 @@ from test_domain import DELIVERIES, start, transfer
 
 TEST_DSN = os.getenv("NIGHT_WATCH_TEST_POSTGRES_DSN")
 SCHEMA = Path(__file__).parents[1] / "night_watch" / "postgres_schema.sql"
+
+
+def test_startup_checkout_timeout_does_not_change_normal_checkout():
+    from night_watch.postgres_storage import PostgresStore
+
+    with patch("night_watch.postgres_storage.ConnectionPool") as pool_factory:
+        store = PostgresStore("dbname=unused")
+
+    assert pool_factory.call_args.kwargs["timeout"] == 1
+
+    store.initialize()
+    store.pool.open.assert_called_once_with()
+    store.pool.connection.assert_called_once_with(timeout=5)
+
+    store.pool.connection.reset_mock()
+    with store.connection():
+        pass
+    store.pool.connection.assert_called_once_with(timeout=None)
 
 
 @skipUnless(TEST_DSN, "NIGHT_WATCH_TEST_POSTGRES_DSN is unset")
